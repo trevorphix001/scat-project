@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  
+  <style>
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      margin: 0;
+      background-color: #f8f9fa;
+      color: #333;
+    }
+
+    
+    .container {
+      max-width: 960px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    
+    .page-header {
+      padding-bottom: 1rem;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid #dee2e6;
+    }
+    .page-header h2, .page-header p {
+      margin: 0;
+    }
+    .page-header p {
+      margin-top: 0.5rem;
+      color: #6c757d;
+    }
+
+    
+    .content-panel {
+      background: white;
+      padding: 2rem;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+      margin-bottom: 2rem;
+    }
+    .content-panel h3 {
+      margin-top: 0;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    
+    .form-group {
+      margin-bottom: 1rem;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+    }
+
+    
+    .form-control {
+      width: 100%;
+      padding: 0.75rem;
+      font-size: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box; 
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: #007bff;
+      box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+    }
+
+    
+    .btn {
+      display: inline-block;
+      padding: 0.75rem 1.25rem;
+      font-size: 1rem;
+      font-weight: 500;
+      color: white;
+      background-color: #007bff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    .btn:hover {
+        background-color: #0056b3;
+    }
+
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 1rem;
+      border-bottom: 1px solid #ddd;
+      text-align: left;
+      vertical-align: middle;
+    }
+    thead th {
+      background-color: #f2f2f2;
+    }
+    tbody tr:last-child td {
+        border-bottom: none;
+    }
+    .delete-btn {
+        background:none; border:none; color:red; cursor:pointer; text-decoration:underline; padding:0;
+    }
+  </style>
+</head>
+
+<body>
+  <%- include('../partials/teacher-nav') %>
+
+  <div class="container">
+    <div class="page-header">
+      <h2>Course: <%= course.title %> (<%= course.courseCode %>)</h2>
+      <p><%= course.description %></p>
+    </div>
+
+    <div class="content-panel">
+      <h3>Create & Assign New Assignment</h3>
+      <form action="/teacher/assignments/add" method="POST">
+        <input type="hidden" name="courseId" value="<%= course._id %>">
+        
+        <div class="form-group">
+          <label for="title">Assignment Title</label>
+          <input type="text" id="title" name="title" class="form-control" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="description">Description / Instructions</label>
+          <textarea id="description" name="description" rows="3" class="form-control"></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label for="dueDate">Due Date</label>
+          <input type="date" id="dueDate" name="dueDate" class="form-control" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="assignedTo">Assign To Student</label>
+          <select id="assignedTo" name="assignedTo" class="form-control" required>
+            <option value="">-- Select a Student --</option>
+            <% students.forEach(student => { %>
+              <option value="<%= student._id %>"><%= student.name %></option>
+            <% }) %>
+          </select>
+        </div>
+        
+        <button type="submit" class="btn">Create Assignment</button>
+      </form>
+    </div>
+
+    <div class="content-panel">
+      <h3>Existing Assignments for this Course</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Assigned To</th>
+            <th>Due Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% assignments.forEach(assignment => { %>
+            <tr>
+              <td><%= assignment.title %></td>
+              <td><%= assignment.assignedTo ? assignment.assignedTo.name : 'N/A' %></td>
+              <td><%= assignment.dueDate.toLocaleDateString() %></td>
+              <td><%= assignment.status %></td>
+              <td>
+                <a href="/teacher/assignments/edit/<%= assignment._id %>">Edit/Grade</a>
+                <form action="/teacher/assignments/delete/<%= assignment._id %>" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure?');">
+                  <button type="submit" class="delete-btn">Delete</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+          <% if (assignments.length === 0) { %>
+            <tr><td colspan="5" style="text-align: center;">No assignments have been created for this course yet.</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>
